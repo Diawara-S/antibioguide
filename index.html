@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AntibioGuide</title>
+<meta name="description" content="Aide à l'interprétation phénotypique de l'antibiogramme">
+<meta name="theme-color" content="#185FA5">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #f7f7f5; color: #1f1f1d; line-height: 1.5;
+    padding: 16px; max-width: 800px; margin: 0 auto;
+  }
+  header { background: #185FA5; color: white; padding: 20px; border-radius: 12px; margin-bottom: 16px; }
+  header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  header p { font-size: 13px; opacity: 0.9; }
+  .disclaimer {
+    background: #FAEEDA; border-left: 3px solid #BA7517;
+    padding: 12px 14px; border-radius: 0 8px 8px 0;
+    margin-bottom: 20px; font-size: 13px; color: #633806;
+  }
+  .nav-group { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 20px; }
+  .nav-btn {
+    background: white; border: 0.5px solid rgba(0,0,0,0.15);
+    border-radius: 12px; padding: 16px 18px; text-align: left;
+    cursor: pointer; font-size: 15px; font-weight: 500;
+    color: #1f1f1d; transition: background 0.15s; width: 100%;
+  }
+  .nav-btn:hover, .nav-btn:active { background: #efefea; }
+  .nav-btn .sub { display: block; font-size: 12px; font-weight: 400; color: #73726c; margin-top: 4px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .panel-back { background: transparent; border: none; color: #185FA5; font-size: 14px; cursor: pointer; padding: 0 0 12px; }
+  h2 { font-size: 18px; font-weight: 500; margin-bottom: 12px; }
+  h3 { font-size: 15px; font-weight: 500; margin: 16px 0 8px; }
+  label { font-size: 12px; color: #73726c; display: block; margin-bottom: 4px; }
+  select, input {
+    width: 100%; padding: 8px 10px;
+    border: 0.5px solid rgba(0,0,0,0.15); border-radius: 8px;
+    background: white; font-size: 13px; font-family: inherit;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .atb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 8px 0 16px; }
+  .test-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 8px 0 16px; }
+  button.primary {
+    width: 100%; background: #185FA5; color: white; border: none;
+    padding: 12px; border-radius: 8px; font-size: 14px;
+    font-weight: 500; cursor: pointer; margin-top: 8px;
+  }
+  button.primary:hover { background: #0C447C; }
+  .result-card {
+    background: white; border: 0.5px solid rgba(0,0,0,0.15);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+  }
+  .result-card.mecanisme { color: white; }
+  .mec-sauvage, .mec-psp { background: #3B6D11; }
+  .mec-penicillinase, .mec-mssa { background: #185FA5; }
+  .mec-ampc, .mec-psdp_intermediaire, .mec-amp_R { background: #854F0B; }
+  .mec-blse, .mec-psdp_haut_niveau, .mec-vre_vanB, .mec-pa-mdr, .mec-ab-mdr { background: #993C1D; }
+  .mec-carba, .mec-pneumocoque_meninge_resistant, .mec-vre_vanA, .mec-sarm, .mec-pa-xdr, .mec-ab-xdr { background: #A32D2D; }
+  .mec-smaltophilia, .mec-bcepacia { background: #534AB7; }
+  .result-card.pieges { background: #FAEEDA; }
+  .result-card.pieges li { color: #633806; }
+  .result-card.therapie { background: #E6F1FB; }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; font-size: 13px; }
+  footer { margin-top: 30px; padding: 14px; font-size: 11px; color: #888780; text-align: center; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1c1c1a; color: #e8e7df; }
+    header { background: #0C447C; }
+    .nav-btn { background: #2a2a27; border-color: rgba(255,255,255,0.1); color: #e8e7df; }
+    .nav-btn:hover { background: #353532; }
+    .nav-btn .sub { color: #b4b2a9; }
+    select, input { background: #2a2a27; border-color: rgba(255,255,255,0.1); color: #e8e7df; }
+    .result-card { background: #2a2a27; border-color: rgba(255,255,255,0.1); }
+    .result-card.pieges { background: #412402; }
+    .result-card.pieges li { color: #FAC775; }
+    .result-card.therapie { background: #042C53; }
+    .disclaimer { background: #412402; color: #FAC775; border-left-color: #EF9F27; }
+    footer { color: #73726c; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AntibioGuide</h1>
+  <p>Aide à l'interprétation phénotypique de l'antibiogramme</p>
+</header>
+
+<div class="disclaimer">
+  <strong>Outil d'aide interne.</strong> Ne remplace pas le jugement du biologiste ni du clinicien. Vérifier toute proposition thérapeutique sur les référentiels officiels (EUCAST, CA-SFM, SPILF, IDSA).
+</div>
+
+<div id="home" class="panel active">
+  <h2>Choisir un groupe bactérien</h2>
+  <div class="nav-group">
+    <button class="nav-btn" data-target="enterobacteries">Entérobactéries<span class="sub">E. coli, K. pneumoniae, Enterobacter, Proteus, Serratia · BLSE, AmpC, carbapénémases</span></button>
+    <button class="nav-btn" data-target="staph">Staphylocoques<span class="sub">S. aureus, SCN · SARM, MLSb (D-test), VISA, daptomycine-R</span></button>
+    <button class="nav-btn" data-target="enterocoques">Entérocoques<span class="sub">E. faecalis, E. faecium · VRE (vanA/vanB), HLAR, endocardite</span></button>
+    <button class="nav-btn" data-target="pneumocoque">Pneumocoque<span class="sub">S. pneumoniae · PSDP, méningite vs pulmonaire, macrolide-R</span></button>
+    <button class="nav-btn" data-target="bgnnf">BGN non-fermentants<span class="sub">Pseudomonas, Acinetobacter, Stenotrophomonas, Burkholderia</span></button>
+    <button class="nav-btn" data-target="apropos">À propos<span class="sub">Version, sources</span></button>
+  </div>
+</div>
+
+<div id="enterobacteries" class="panel">
+  <button class="panel-back">← Retour</button>
+  <h2>Entérobactéries</h2>
+  <div class="row">
+    <div><label>Espèce</label><select id="ent-espece"><option value="ecoli">E. coli</option><option value="kpneu">K. pneumoniae</option><option value="ecloacae">Enterobacter cloacae</option><option value="pmirabilis">Proteus mirabilis</option><option value="smarcescens">Serratia marcescens</option></select></div>
+    <div><label>Site</label><select id="ent-site"><option value="urinaire-basse">Cystite</option><option value="urinaire-haute">Pyélonéphrite</option><option value="bacteriemie">Bactériémie</option><option value="pulmonaire">Pneumonie</option><option value="intra-abdo">Intra-abdominal</option><option value="meningite">Méningite</option></select></div>
+  </div>
+  <h3>Antibiogramme</h3>
+  <div class="atb-grid" id="ent-atb"></div>
+  <h3>Tests complémentaires</h3>
+  <div class="test-grid" id="ent-tests"></div>
+  <button class="primary" id="ent-go">Interpréter</button>
+  <div id="ent-result" style="margin-top:16px"></div>
+</div>
+
+<div id="staph" class="panel">
+  <button class="panel-back">← Retour</button>
+  <h2>Staphylocoques</h2>
+  <div class="row">
+    <div><label>Espèce</label><select id="stp-espece"><option value="saureus">S. aureus</option><option value="slugdunensis">S. lugdunensis</option><option value="sepidermidis">S. epidermidis</option><option value="scn">Autre SCN</option></select></div>
+    <div><label>Site</label><select id="stp-site"><option value="cutanee">Cutané</option><option value="bacteriemie">Bactériémie</option><option value="endocardite">Endocardite</option><option value="osteo">Ostéo-articulaire</option><option value="pulmonaire">Pneumonie</option><option value="materiel">Sur matériel</option></select></div>
+  </div>
+  <h3>Antibiogramme</h3>
+  <div class="atb-grid" id="stp-atb"></div>
+  <h3>Tests complémentaires</h3>
+  <div class="test-grid" id="stp-tests"></div>
+  <button class="primary" id="stp-go">Interpréter</button>
+  <div id="stp-result" style="margin-top:16px"></div>
+</div>
+
+<div id="enterocoques" class="panel">
+  <button class="panel-back">← Retour</button>
+  <h2>Entérocoques</h2>
+  <div class="row">
+    <div><label>Espèce</label><select id="ec-espece"><option value="efaecalis">E. faecalis</option><option value="efaecium">E. faecium</option></select></div>
+    <div><label>Site</label><select id="ec-site"><option value="urinaire-basse">Cystite</option><option value="urinaire-haute">Pyélonéphrite</option><option value="bacteriemie">Bactériémie</option><option value="endocardite">Endocardite</option><option value="intra-abdo">Intra-abdominal</option></select></div>
+  </div>
+  <h3>Antibiogramme</h3>
+  <div class="atb-grid" id="ec-atb"></div>
+  <h3>Tests complémentaires</h3>
+  <div class="test-grid" id="ec-tests"></div>
+  <button class="primary" id="ec-go">Interpréter</button>
+  <div id="ec-result" style="margin-top:16px"></div>
+</div>
+
+<div id="pneumocoque" class="panel">
+  <button class="panel-back">← Retour</button>
+  <h2>Pneumocoque</h2>
+  <div style="background:#E6F1FB;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;color:#0C447C">
+    Les seuils CMI sont <strong style="font-weight:500">différents selon le site</strong> (méningé vs non-méningé). Toujours préciser avant interprétation.
+  </div>
+  <div><label>Site (critique !)</label><select id="pn-site"><option value="pulmonaire">Pneumonie (non méningé)</option><option value="bacteriemie">Bactériémie (non méningé)</option><option value="meningite">Méningite</option><option value="sinusite">Sinusite</option><option value="otite">Otite</option></select></div>
+  <h3 style="margin-top:14px">CMI (en mg/L)</h3>
+  <div class="atb-grid" id="pn-cmi"></div>
+  <h3>Phénotypes associés (S/I/R)</h3>
+  <div class="atb-grid" id="pn-pheno"></div>
+  <h3>Tests complémentaires</h3>
+  <div class="test-grid" id="pn-tests"></div>
+  <button class="primary" id="pn-go">Interpréter</button>
+  <div id="pn-result" style="margin-top:16px"></div>
+</div>
+
+<div id="bgnnf" class="panel">
+  <button class="panel-back">← Retour</button>
+  <h2>BGN non-fermentants</h2>
+  <div class="row">
+    <div><label>Espèce</label><select id="nf-espece"><option value="paeruginosa">Pseudomonas aeruginosa</option><option value="abaumannii">Acinetobacter baumannii</option><option value="smaltophilia">Stenotrophomonas maltophilia</option><option value="bcepacia">Burkholderia cepacia</option></select></div>
+    <div><label>Site</label><select id="nf-site"><option value="urinaire-haute">Urinaire haute</option><option value="bacteriemie">Bactériémie</option><option value="pulmonaire">Pneumonie / VAP</option><option value="intra-abdo">Intra-abdominal</option><option value="cutanee">Cutané</option><option value="materiel">Sur matériel</option></select></div>
+  </div>
+  <h3>Antibiogramme</h3>
+  <div class="atb-grid" id="nf-atb"></div>
+  <h3>Tests complémentaires</h3>
+  <div class="test-grid" id="nf-tests"></div>
+  <button class="primary" id="nf-go">Interpréter</button>
+  <div id="nf-result" style="margin-top:16px"></div>
+</div>
+
+<div id="apropos" class="panel">
+  <button class="panel-back">← Retour</button>
+  <h2>À propos</h2>
+  <p style="font-size:14px;margin-bottom:12px"><strong style="font-weight:500">AntibioGuide v0.2</strong> — usage interne uniquement.</p>
+  <p style="font-size:13px;color:#73726c;margin-bottom:8px">Référentiels : EUCAST v14.0 et CA-SFM 2024 (en attente de validation experte).</p>
+  <p style="font-size:13px;color:#73726c;margin-bottom:8px">Recommandations thérapeutiques : SPILF et IDSA.</p>
+  <p style="font-size:13px;color:#73726c;margin-bottom:8px">Groupes couverts : entérobactéries, staphylocoques, entérocoques, pneumocoque, BGN non-fermentants (Pseudomonas, Acinetobacter, Stenotrophomonas, Burkholderia).</p>
+  <p style="font-size:13px;color:#73726c;margin-bottom:12px">Prototype à valider par un microbiologiste/infectiologue avant tout usage clinique.</p>
+  <p style="font-size:13px;color:#73726c">Hors champ marquage CE · Hors champ commercialisation.</p>
+</div>
+
+<footer>AntibioGuide v0.2 — outil interne</footer>
+
+<script>
+document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(btn.dataset.target).classList.add('active');
+  window.scrollTo(0, 0);
+}));
+document.querySelectorAll('.panel-back').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('home').classList.add('active');
+  window.scrollTo(0, 0);
+}));
+
+function buildSelect(pId, atbs, prefix, opts) {
+  const p = document.getElementById(pId); p.innerHTML = '';
+  atbs.forEach(a => {
+    const w = document.createElement('div');
+    w.innerHTML = `<label>${a.name}</label><select id="${prefix}-${a.id}">${opts.map(o => `<option value="${o.v}">${o.l}</option>`).join('')}</select>`;
+    p.appendChild(w);
+  });
+}
+function buildNum(pId, atbs, prefix) {
+  const p = document.getElementById(pId); p.innerHTML = '';
+  atbs.forEach(a => {
+    const w = document.createElement('div');
+    w.innerHTML = `<label>${a.name} (mg/L)</label><input type="number" step="0.001" id="${prefix}-${a.id}" placeholder="CMI">`;
+    p.appendChild(w);
+  });
+}
+function buildTests(pId, tests, prefix) {
+  const p = document.getElementById(pId); p.innerHTML = '';
+  tests.forEach(t => {
+    const w = document.createElement('div');
+    w.innerHTML = `<label>${t.label}</label><select id="${prefix}-${t.id}">${t.opts.map(o => `<option value="${o}">${o}</option>`).join('')}</select>`;
+    p.appendChild(w);
+  });
+}
+const SIR = [{v:'',l:'—'},{v:'S',l:'S'},{v:'I',l:'I'},{v:'R',l:'R'}];
+const getV = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+
+function render(elId, mec, label, args, pieges, therapie, extras) {
+  const argsHtml = args.length ? `<ul>${args.map(a => `<li>${a}</li>`).join('')}</ul>` : '';
+  const piegesHtml = pieges.length ? `<div class="result-card pieges"><strong style="font-weight:500">⚠ Pièges et vigilance</strong><ul>${pieges.map(p => `<li>${p}</li>`).join('')}</ul></div>` : '';
+  const extrasHtml = extras && extras.length ? `<div class="result-card"><strong style="font-weight:500">Phénotypes associés</strong><ul>${extras.map(e => `<li>${e}</li>`).join('')}</ul></div>` : '';
+  document.getElementById(elId).innerHTML = `
+    <div class="result-card mecanisme mec-${mec}">
+      <div style="font-size:11px;opacity:0.85;text-transform:uppercase;letter-spacing:0.5px">Mécanisme / phénotype</div>
+      <div style="font-size:17px;font-weight:500;margin-top:4px">${label}</div>
+    </div>
+    ${args.length ? `<div class="result-card"><strong style="font-weight:500">Arguments</strong>${argsHtml}</div>` : ''}
+    ${extrasHtml}${piegesHtml}
+    <div class="result-card therapie">
+      <strong style="font-weight:500">Proposition thérapeutique</strong>
+      <p style="margin-top:6px;font-size:13px"><strong style="font-weight:500;color:#185FA5">SPILF :</strong> ${therapie.spilf}</p>
+      <p style="margin-top:4px;font-size:13px"><strong style="font-weight:500;color:#185FA5">IDSA :</strong> ${therapie.idsa}</p>
+    </div>`;
+}
+
+// ─── ENTÉROBACTÉRIES ───
+const entAtbs = [{id:'amx',name:'Amoxicilline'},{id:'amc',name:'Amox-clav'},{id:'tzp',name:'Pip-tazo'},{id:'fox',name:'Céfoxitine'},{id:'ctx',name:'Céfotaxime'},{id:'caz',name:'Ceftazidime'},{id:'fep',name:'Céfépime'},{id:'etp',name:'Ertapénème'},{id:'ipm',name:'Imipénème'},{id:'mem',name:'Méropénème'},{id:'cip',name:'Ciprofloxacine'},{id:'sxt',name:'TMP-SMX'}];
+const entTests = [{id:'synergie',label:'Synergie AAC/C3G',opts:['Non fait','Positive','Négative']},{id:'cloxa',label:'Restauration cloxacilline',opts:['Non fait','Restaure','Ne restaure pas']},{id:'carbanp',label:'Test Carba NP',opts:['Non fait','Positif','Négatif']},{id:'typage',label:'Typage carbapénémase',opts:['Non fait','KPC','MBL','OXA-48']}];
+buildSelect('ent-atb',entAtbs,'ent',SIR); buildTests('ent-tests',entTests,'ent');
+
+const entTh = {
+  'sauvage':{'urinaire-basse':{spilf:'Fosfomycine 3g dose unique ou pivmécillinam 5j',idsa:'Nitrofurantoïne ou TMP-SMX si S'},'urinaire-haute':{spilf:'C3G IV ou FQ si S, 7j',idsa:'Ceftriaxone IV'},'bacteriemie':{spilf:'C3G IV',idsa:'Ceftriaxone'},'pulmonaire':{spilf:'C3G ± macrolide',idsa:'Ceftriaxone + macrolide'},'intra-abdo':{spilf:'C3G + métronidazole',idsa:'Ceftriaxone + métronidazole'},'meningite':{spilf:'Céfotaxime 200-300 mg/kg/j',idsa:'Ceftriaxone 2g x2/j'}},
+  'penicillinase':{'urinaire-basse':{spilf:'Fosfomycine ou pivmécillinam',idsa:'Nitrofurantoïne'},'urinaire-haute':{spilf:'C3G IV',idsa:'Ceftriaxone'},'bacteriemie':{spilf:'C3G IV',idsa:'Ceftriaxone'},'pulmonaire':{spilf:'AMC ou C3G',idsa:'Ceftriaxone'},'intra-abdo':{spilf:'C3G + métronidazole',idsa:'Ceftriaxone + métronidazole'},'meningite':{spilf:'Céfotaxime fortes doses',idsa:'Ceftriaxone fortes doses'}},
+  'ampc':{'urinaire-basse':{spilf:'Fosfomycine, nitrofurantoïne ou FQ',idsa:'Nitrofurantoïne ou FQ'},'urinaire-haute':{spilf:'Céfépime ou ertapénème',idsa:'Céfépime'},'bacteriemie':{spilf:'Céfépime 2g x3/j ou méropénème ; PAS de C3G',idsa:'Céfépime 1er choix'},'pulmonaire':{spilf:'Céfépime ou carbapénème',idsa:'Céfépime ou carbapénème'},'intra-abdo':{spilf:'Céfépime + métronidazole',idsa:'Céfépime + métronidazole'},'meningite':{spilf:'Méropénème 2g x3/j',idsa:'Méropénème 2g x3/j'}},
+  'blse':{'urinaire-basse':{spilf:'Fosfomycine, nitrofurantoïne, pivmécillinam',idsa:'Nitrofurantoïne ou TMP-SMX si S'},'urinaire-haute':{spilf:'Ertapénème 1g/j IV, 7j',idsa:'Ertapénème 1g/j'},'bacteriemie':{spilf:'Méropénème 1g x3/j IV',idsa:'Méropénème (essai MERINO)'},'pulmonaire':{spilf:'Méropénème',idsa:'Méropénème'},'intra-abdo':{spilf:'Ertapénème ou méropénème',idsa:'Ertapénème ou méropénème'},'meningite':{spilf:'Méropénème 2g x3/j',idsa:'Méropénème 2g x3/j'}},
+  'carba':{'urinaire-basse':{spilf:'Selon typage',idsa:'CZA selon typage'},'urinaire-haute':{spilf:'CZA ou céfidérocol',idsa:'CZA / céfidérocol'},'bacteriemie':{spilf:'KPC/OXA-48 : CZA ; MBL : CZA+aztréonam ou céfidérocol',idsa:'CZA, méropénème-vaborbactam ou céfidérocol'},'pulmonaire':{spilf:'CZA ou céfidérocol',idsa:'CZA / céfidérocol'},'intra-abdo':{spilf:'CZA + métronidazole',idsa:'CZA + métronidazole'},'meningite':{spilf:'Avis infectiologue',idsa:'Avis spécialisé'}}
+};
+
+document.getElementById('ent-go').addEventListener('click', () => {
+  const espece = getV('ent-espece'), site = getV('ent-site');
+  const r = {}; entAtbs.forEach(a => r[a.id] = getV('ent-' + a.id));
+  const t = {}; entTests.forEach(x => t[x.id] = getV('ent-' + x.id));
+  const isR = v => v === 'R' || v === 'I';
+  const c3gR = isR(r.ctx) || isR(r.caz);
+  const carbaR = isR(r.etp) || isR(r.ipm) || isR(r.mem);
+  const ampcSp = ['ecloacae','smarcescens'].includes(espece);
+  let mec='sauvage', label='Phénotype sauvage', args=[], pieges=[];
+
+  if (carbaR || t.carbanp==='Positif' || (t.typage && t.typage!=='Non fait')) {
+    mec='carba'; label='Carbapénémase';
+    args.push('Résistance à un carbapénème ou test moléculaire positif');
+    if (t.typage && t.typage!=='Non fait') args.push('Typage : ' + t.typage);
+    if (isR(r.etp) && !isR(r.ipm) && !isR(r.mem)) pieges.push('Phénotype OXA-48 furtive : ertapénème seul touché.');
+    if (carbaR && t.carbanp==='Négatif') pieges.push('Carba NP négatif malgré R aux carbapénèmes : perte de porines + AmpC/BLSE possible.');
+  } else if (c3gR && t.synergie==='Positive') {
+    mec='blse'; label='BLSE';
+    args.push('C3G-R + synergie AAC/C3G positive');
+    if (site==='bacteriemie' && r.tzp==='S') pieges.push('BLSE en bactériémie : ne pas se fier à TZP-S (essai MERINO).');
+  } else if (c3gR && isR(r.fox) && t.cloxa==='Restaure') {
+    mec='ampc'; label='AmpC déréprimée';
+    args.push('C3G-R, FOX-R, restauration par cloxacilline');
+    if (!ampcSp) pieges.push('AmpC chez espèce non inductible : évoquer AmpC plasmidique (CMY, DHA).');
+  } else if (c3gR && ampcSp) {
+    mec='ampc'; label='AmpC déréprimée (probable)';
+    args.push('Espèce du groupe AmpC inductible');
+  } else if (isR(r.amc) && !c3gR) {
+    mec='penicillinase'; label='Pénicillinase haut niveau';
+  } else if (r.amx==='R' && !isR(r.amc)) {
+    mec='penicillinase'; label='Pénicillinase bas niveau';
+  }
+  render('ent-result', mec, label, args, pieges, entTh[mec][site] || entTh[mec]['bacteriemie']);
+});
+
+// ─── STAPH ───
+const stpAtbs = [{id:'pen',name:'Pénicilline G'},{id:'oxa',name:'Oxacilline'},{id:'fox',name:'Céfoxitine'},{id:'van',name:'Vancomycine'},{id:'dap',name:'Daptomycine'},{id:'lzd',name:'Linézolide'},{id:'ery',name:'Érythromycine'},{id:'cli',name:'Clindamycine'},{id:'gen',name:'Gentamicine'},{id:'rif',name:'Rifampicine'},{id:'sxt',name:'TMP-SMX'},{id:'tcy',name:'Doxycycline'}];
+const stpTests = [{id:'meca',label:'Détection mecA / mecC',opts:['Non fait','mecA positif','mecC positif','Négatif']},{id:'dtest',label:'D-test',opts:['Non fait','Positif','Négatif']}];
+buildSelect('stp-atb',stpAtbs,'stp',SIR); buildTests('stp-tests',stpTests,'stp');
+
+const stpTh = {
+  'mssa':{'cutanee':{spilf:'Cloxacilline PO ou céfalexine 5-7j',idsa:'Dicloxacilline ou céfalexine'},'bacteriemie':{spilf:'Cloxacilline IV 8-12g/j',idsa:'Nafcilline ou céfazoline'},'endocardite':{spilf:'Cloxacilline 12g/j IV ≥4 sem (préférer à céfazoline)',idsa:'Nafcilline ou céfazoline'},'osteo':{spilf:'Cloxacilline IV puis relais PO rifampicine + FQ',idsa:'Nafcilline ou céfazoline 4-6 sem'},'pulmonaire':{spilf:'Cloxacilline IV ou céfazoline',idsa:'Nafcilline ou céfazoline'},'materiel':{spilf:'Cloxacilline + rifampicine si S',idsa:'Nafcilline + rifampicine'}},
+  'sarm':{'cutanee':{spilf:'Pristinamycine, doxycycline ou TMP-SMX',idsa:'TMP-SMX, doxycycline ou clindamycine'},'bacteriemie':{spilf:'Vancomycine 30 mg/kg/j ou daptomycine 8-10 mg/kg/j',idsa:'Vancomycine (AUC ≥400) ou daptomycine'},'endocardite':{spilf:'Vancomycine ou daptomycine 10 mg/kg/j ≥4 sem',idsa:'Vancomycine ou daptomycine 10-12 mg/kg/j'},'osteo':{spilf:'Vancomycine/daptomycine + rifampicine si S',idsa:'Vancomycine ou daptomycine ; rifampicine si matériel'},'pulmonaire':{spilf:'Linézolide ou vancomycine (PAS de daptomycine)',idsa:'Vancomycine ou linézolide'},'materiel':{spilf:'Vancomycine/daptomycine + rifampicine ; ablation',idsa:'Vancomycine + rifampicine ; ablation'}}
+};
+
+document.getElementById('stp-go').addEventListener('click', () => {
+  const espece = getV('stp-espece'), site = getV('stp-site');
+  const r = {}; stpAtbs.forEach(a => r[a.id] = getV('stp-' + a.id));
+  const t = {}; stpTests.forEach(x => t[x.id] = getV('stp-' + x.id));
+  const isR = v => v === 'R';
+  let mec, label, args=[], pieges=[], extras=[];
+  const mecaPos = ['mecA positif','mecC positif'].includes(t.meca);
+
+  if (mecaPos || isR(r.fox)) {
+    mec='sarm'; label='SARM (méticilline-R)';
+    args.push(mecaPos ? ('Détection ' + t.meca) : 'Céfoxitine R (marqueur SARM)');
+  } else {
+    mec='mssa'; label='MSSA (méticilline-S)';
+    args.push('Céfoxitine S' + (t.meca==='Négatif' ? ' et mecA négatif' : ''));
+    if (isR(r.pen)) extras.push('Pénicillinase blaZ (AMX-R, oxa-S)');
+  }
+  if (isR(r.ery) && isR(r.cli)) extras.push('MLSb constitutif (clindamycine inactive)');
+  else if (isR(r.ery) && r.cli==='S' && t.dtest==='Positif') {
+    extras.push('MLSb inductible (D-test +)');
+    pieges.push('MLSb inductible : ne pas prescrire clindamycine malgré le S in vitro.');
+  } else if (isR(r.ery) && r.cli==='S' && t.dtest==='Non fait') {
+    pieges.push('ERY-R + CLI-S : D-test obligatoire avant clindamycine.');
+  }
+  if (site==='pulmonaire' && r.dap==='S') pieges.push('Daptomycine INACTIVE en pneumonie (surfactant pulmonaire).');
+  if (mec==='mssa' && site==='endocardite') pieges.push('Endocardite à MSSA : préférer cloxacilline 12g/j à céfazoline (effet inoculum).');
+  if (espece==='slugdunensis') pieges.push('S. lugdunensis : traiter comme S. aureus.');
+
+  render('stp-result', mec, label, args, pieges, stpTh[mec][site] || stpTh[mec]['bacteriemie'], extras);
+});
+
+// ─── ENTÉROCOQUES ───
+const ecAtbs = [{id:'amp',name:'Ampicilline'},{id:'amx',name:'Amoxicilline'},{id:'van',name:'Vancomycine'},{id:'tec',name:'Téicoplanine'},{id:'lzd',name:'Linézolide'},{id:'dap',name:'Daptomycine'},{id:'nit',name:'Nitrofurantoïne'},{id:'fos',name:'Fosfomycine'},{id:'tig',name:'Tigécycline'}];
+const ecTests = [{id:'hlar_gen',label:'HLAR gentamicine (500 mg/L)',opts:['Non fait','Positif','Négatif']},{id:'van_type',label:'Typage van (si vanco-R)',opts:['Non fait','vanA','vanB','vanC']}];
+buildSelect('ec-atb',ecAtbs,'ec',SIR); buildTests('ec-tests',ecTests,'ec');
+
+const ecTh = {
+  'sauvage':{'urinaire-basse':{spilf:'Amoxicilline 1g x3/j PO 5-7j',idsa:'Amoxicilline ou nitrofurantoïne'},'urinaire-haute':{spilf:'Amoxicilline 6 g/j IV ± gentamicine',idsa:'Ampicilline ± gentamicine'},'bacteriemie':{spilf:'Amoxicilline 100-200 mg/kg/j ± gentamicine 48-72h',idsa:'Ampicilline + gentamicine'},'endocardite':{spilf:'Amoxicilline 200 mg/kg/j + ceftriaxone 2g x2/j (E. faecalis) ; 6 sem',idsa:'Ampicilline + ceftriaxone ou + gentamicine'},'intra-abdo':{spilf:'Couvrir si à risque',idsa:'Couvrir si à risque'}},
+  'amp_R':{'urinaire-basse':{spilf:'Nitrofurantoïne ou fosfomycine PO',idsa:'Nitrofurantoïne, fosfomycine'},'urinaire-haute':{spilf:'Vancomycine IV si S',idsa:'Vancomycine'},'bacteriemie':{spilf:'Vancomycine 30 mg/kg/j ± gentamicine',idsa:'Vancomycine ± gentamicine'},'endocardite':{spilf:'Vancomycine + gentamicine (si pas HLAR) ≥6 sem',idsa:'Vancomycine + gentamicine'},'intra-abdo':{spilf:'Vancomycine selon contexte',idsa:'Vancomycine'}},
+  'vre_vanB':{'urinaire-basse':{spilf:'Nitrofurantoïne ou fosfomycine',idsa:'Nitrofurantoïne, fosfomycine'},'urinaire-haute':{spilf:'Téicoplanine si S',idsa:'Téicoplanine ou linézolide'},'bacteriemie':{spilf:'Téicoplanine, ou linézolide, ou daptomycine HD',idsa:'Daptomycine HD ou linézolide'},'endocardite':{spilf:'Daptomycine 12 mg/kg/j + ampicilline',idsa:'Daptomycine HD + ampicilline'},'intra-abdo':{spilf:'Linézolide ou daptomycine',idsa:'Linézolide ou daptomycine'}},
+  'vre_vanA':{'urinaire-basse':{spilf:'Nitrofurantoïne ou fosfomycine',idsa:'Nitrofurantoïne, fosfomycine'},'urinaire-haute':{spilf:'Linézolide ou daptomycine HD',idsa:'Linézolide ou daptomycine'},'bacteriemie':{spilf:'Daptomycine 10-12 mg/kg/j ou linézolide. Avis infectiologue.',idsa:'Daptomycine HD ou linézolide'},'endocardite':{spilf:'Daptomycine 12 mg/kg/j + ampicilline ou + ceftaroline ; 6 sem',idsa:'Daptomycine HD + ampicilline'},'intra-abdo':{spilf:'Linézolide ou daptomycine',idsa:'Linézolide ou daptomycine'}}
+};
+
+document.getElementById('ec-go').addEventListener('click', () => {
+  const espece = getV('ec-espece'), site = getV('ec-site');
+  const r = {}; ecAtbs.forEach(a => r[a.id] = getV('ec-' + a.id));
+  const t = {}; ecTests.forEach(x => t[x.id] = getV('ec-' + x.id));
+  const isR = v => v === 'R' || v === 'I';
+  let mec='sauvage', label='Phénotype sauvage', args=[], pieges=[], extras=[];
+
+  if (t.van_type==='vanA' || (r.van==='R' && r.tec==='R')) {
+    mec='vre_vanA'; label='VRE type vanA (vanco-R + téico-R)';
+    args.push('Vanco-R + téico-R' + (t.van_type==='vanA' ? ' + typage vanA' : ''));
+    pieges.push('VRE : isolement contact obligatoire, signaler à l\u2019EOH.');
+  } else if (t.van_type==='vanB' || (r.van==='R' && r.tec==='S')) {
+    mec='vre_vanB'; label='VRE type vanB (vanco-R, téico-S)';
+    args.push('Vanco-R, téico-S' + (t.van_type==='vanB' ? ' + typage vanB' : ''));
+    pieges.push('VRE vanB : téicoplanine reste active.');
+  } else if (isR(r.amp)) {
+    mec='amp_R'; label='Entérocoque ampicilline-R';
+    args.push('Ampicilline-R (typique E. faecium nosocomial)');
+    if (espece==='efaecium') pieges.push('E. faecium AMP-R : très peu d\u2019options orales.');
+  }
+  pieges.push('Entérocoques : résistance NATURELLE aux céphalosporines (C3G, C4G), même si S apparent.');
+  if (t.hlar_gen==='Positif') {
+    extras.push('HLAR gentamicine (perte synergie)');
+    if (site==='endocardite' && espece==='efaecalis') {
+      pieges.push('Endocardite E. faecalis + HLAR : ampicilline + CEFTRIAXONE 2g x2/j (essai AMPICEF), pas amox+genta.');
+    }
+  }
+  if (site==='urinaire-basse' || site==='urinaire-haute') {
+    pieges.push('TMP-SMX peut apparaître S in vitro mais inefficace in vivo (folate exogène).');
+  }
+  render('ec-result', mec, label, args, pieges, ecTh[mec][site] || ecTh[mec]['bacteriemie'], extras);
+});
+
+// ─── PNEUMOCOQUE ───
+const pnCmi = [{id:'pen',name:'Pénicilline G'},{id:'amx',name:'Amoxicilline'},{id:'ctx',name:'Céfotaxime'},{id:'cro',name:'Ceftriaxone'},{id:'lev',name:'Lévofloxacine'},{id:'van',name:'Vancomycine'}];
+const pnP = [{id:'ery',name:'Érythromycine'},{id:'cli',name:'Clindamycine'},{id:'tcy',name:'Doxycycline'},{id:'sxt',name:'TMP-SMX'}];
+const pnT = [{id:'oxa_screen',label:'Disque oxacilline 5 µg',opts:['Non fait','Diamètre <20 mm','Diamètre ≥20 mm']},{id:'dtest',label:'D-test',opts:['Non fait','Positif','Négatif']}];
+buildNum('pn-cmi',pnCmi,'pn'); buildSelect('pn-pheno',pnP,'pn',SIR); buildTests('pn-tests',pnT,'pn');
+
+const pnTh = {
+  'psp':{'pulmonaire':{spilf:'Amoxicilline 1 g x3/j PO ou ceftriaxone IV',idsa:'Amoxicilline 1 g x3 ou ceftriaxone'},'bacteriemie':{spilf:'Amoxicilline IV 100-200 mg/kg/j ou ceftriaxone 2g/j',idsa:'Ceftriaxone 2g/j'},'meningite':{spilf:'Céfotaxime 300 mg/kg/j IV + dexaméthasone',idsa:'Ceftriaxone 2g x2/j + dexaméthasone'},'sinusite':{spilf:'Amoxicilline 1g x3/j 7j',idsa:'Amoxicilline 1g x3/j'},'otite':{spilf:'Amoxicilline 80-90 mg/kg/j',idsa:'Amoxicilline forte dose'}},
+  'psdp_intermediaire':{'pulmonaire':{spilf:'Amoxicilline 1 g x3/j (forte dose suffit)',idsa:'Amoxicilline forte dose ou ceftriaxone'},'bacteriemie':{spilf:'Ceftriaxone 2 g/j IV',idsa:'Ceftriaxone forte dose'},'sinusite':{spilf:'Amoxicilline 3 g/j',idsa:'Amoxicilline forte dose'},'otite':{spilf:'Amoxicilline 100 mg/kg/j',idsa:'Amoxicilline 90 mg/kg/j'}},
+  'psdp_haut_niveau':{'pulmonaire':{spilf:'Ceftriaxone 2g/j IV ou lévofloxacine 750 mg/j',idsa:'Ceftriaxone forte dose ou FQ respi'},'bacteriemie':{spilf:'Ceftriaxone 2 g x2/j + vancomycine en attendant CMI',idsa:'Ceftriaxone + vancomycine empirique'}},
+  'pneumocoque_meninge_resistant':{'meningite':{spilf:'Céfotaxime 300 mg/kg/j + VANCOMYCINE 60 mg/kg/j + dexaméthasone. Rifampicine si CMI C3G >2.',idsa:'Ceftriaxone 2g x2/j + vancomycine + dexaméthasone'}}
+};
+
+document.getElementById('pn-go').addEventListener('click', () => {
+  const site = getV('pn-site');
+  const cmi = {}; pnCmi.forEach(a => cmi[a.id] = parseFloat(getV('pn-'+a.id)));
+  const p = {}; pnP.forEach(a => p[a.id] = getV('pn-'+a.id));
+  const t = {}; pnT.forEach(x => t[x.id] = getV('pn-'+x.id));
+  let mec, label, args=[], pieges=[], extras=[];
+
+  if (site === 'meningite') {
+    if (!isNaN(cmi.pen) && cmi.pen > 0.06) {
+      mec = 'pneumocoque_meninge_resistant'; label = 'Pneumocoque méningé non sensible à la pénicilline';
+      args.push('CMI pénicilline = ' + cmi.pen + ' mg/L (méningé : R si >0.06)');
+      pieges.push('Méningite + PSDP : VANCOMYCINE 60 mg/kg/j + C3G fortes doses + dexaméthasone d\u2019emblée.');
+      if (!isNaN(cmi.ctx) && cmi.ctx > 2) pieges.push('CMI C3G >2 en méningé : ajouter rifampicine. Avis infectiologue.');
+    } else {
+      mec = 'psp'; label = 'Pneumocoque méningé sensible';
+      args.push(isNaN(cmi.pen) ? 'CMI non renseignée — supposée S' : 'CMI pénicilline ≤0.06 mg/L');
+    }
+  } else {
+    if (isNaN(cmi.pen)) {
+      mec = 'psp'; label = 'Phénotype non renseigné (par défaut sensible)';
+      if (t.oxa_screen === 'Diamètre <20 mm') pieges.push('Oxacilline <20 mm : PSDP suspecté. Demander CMI pénicilline/C3G.');
+    } else if (cmi.pen <= 0.06) {
+      mec = 'psp'; label = 'Pneumocoque pleinement sensible (PSP)';
+      args.push('CMI pénicilline = ' + cmi.pen + ' mg/L (≤0.06)');
+    } else if (cmi.pen <= 2) {
+      mec = 'psdp_intermediaire'; label = 'PSDP intermédiaire (amox forte dose efficace)';
+      args.push('CMI pénicilline = ' + cmi.pen + ' mg/L (0.06–2)');
+      pieges.push('PSDP non méningé : amoxicilline FORTE DOSE (3 g/j) reste active.');
+    } else {
+      mec = 'psdp_haut_niveau'; label = 'PSDP haut niveau';
+      args.push('CMI pénicilline = ' + cmi.pen + ' mg/L (>2)');
+    }
+  }
+  pieges.push('Seuils CMI pneumocoque DIFFÉRENTS selon site (méningé vs non-méningé).');
+  if (p.ery === 'R' || p.ery === 'I') {
+    extras.push('Macrolide-R (ermB ou mefA)');
+    if (site === 'pulmonaire' || site === 'bacteriemie') pieges.push('Macrolide-R : pas en monothérapie pour CAP.');
+    if (p.ery === 'R' && p.cli === 'S' && t.dtest === 'Positif') extras.push('MLSb inductible (D-test +) — CLI à éviter');
+  }
+  if (!isNaN(cmi.lev) && cmi.lev > 2) {
+    extras.push('Fluoroquinolone-R');
+    pieges.push('FQ-R : situation rare mais grave. Avis infectiologue.');
+  }
+  const th = pnTh[mec][site] || pnTh[mec]['pulmonaire'] || pnTh['psp']['pulmonaire'];
+  render('pn-result', mec, label, args, pieges, th, extras);
+});
+
+// ─── BGN-NF ───
+const nfAtbs = [{id:'tzp',name:'Pip-tazo'},{id:'caz',name:'Ceftazidime'},{id:'fep',name:'Céfépime'},{id:'ipm',name:'Imipénème'},{id:'mem',name:'Méropénème'},{id:'cip',name:'Ciprofloxacine'},{id:'tob',name:'Tobramycine'},{id:'ami',name:'Amikacine'},{id:'col',name:'Colistine'},{id:'cza',name:'CZA'},{id:'cto',name:'CTO/TZ'},{id:'fdc',name:'Céfidérocol'},{id:'sxt',name:'TMP-SMX'},{id:'sul',name:'Sulbactam HD'},{id:'tig',name:'Tigécycline'},{id:'mnc',name:'Minocycline'}];
+const nfTests = [{id:'carbanp',label:'Carba NP / immunochromato',opts:['Non fait','Positif','Négatif']},{id:'typage',label:'Typage carbapénémase',opts:['Non fait','VIM/IMP','NDM','GES','KPC','OXA-23','OXA-24/40','OXA-58']},{id:'synergie',label:'Recherche BLSE acquise',opts:['Non fait','Positive','Négative']}];
+buildSelect('nf-atb',nfAtbs,'nf',SIR); buildTests('nf-tests',nfTests,'nf');
+
+const nfTh = {
+  'pa-sauvage':{'bacteriemie':{spilf:'Pip-tazo 4g x4/j ou ceftazidime 2g x3/j ± aminoside',idsa:'Pip-tazo, ceftazidime ou céfépime ± aminoside'},'pulmonaire':{spilf:'Pip-tazo ou ceftazidime + aminoside',idsa:'Bêta-lact antipseudo + aminoside'},'urinaire-haute':{spilf:'Pip-tazo ou C3G antipseudo',idsa:'Ceftazidime ou pip-tazo'},'cutanee':{spilf:'Selon ATBgramme',idsa:'Idem'},'intra-abdo':{spilf:'Pip-tazo',idsa:'Pip-tazo'},'materiel':{spilf:'Avis infectiologue',idsa:'Avis'}},
+  'pa-mdr':{'bacteriemie':{spilf:'CTO/TZ 3g x3/j si S, ou CZA. Avis infectiologue.',idsa:'CTO/TZ ou CZA ; céfidérocol alternative'},'pulmonaire':{spilf:'CTO/TZ ou céfidérocol',idsa:'CTO/TZ préféré en VAP'},'urinaire-haute':{spilf:'CTO/TZ ou CZA',idsa:'CTO/TZ ou CZA'},'cutanee':{spilf:'Selon ATBgramme + avis',idsa:'Selon ATBgramme'},'intra-abdo':{spilf:'CTO/TZ + métronidazole',idsa:'CTO/TZ + métronidazole'},'materiel':{spilf:'Avis infectiologue urgent',idsa:'Avis'}},
+  'pa-xdr':{'bacteriemie':{spilf:'Céfidérocol 2g x3/j, CZA+aztréonam si MBL. AVIS INFECTIOLOGUE.',idsa:'Céfidérocol ; CZA si KPC/GES ; colistine en dernière ligne'},'pulmonaire':{spilf:'Céfidérocol IV ; colistine inhalée + IV',idsa:'Céfidérocol IV'},'urinaire-haute':{spilf:'Céfidérocol ou aminoside ; avis',idsa:'Céfidérocol ou aminoside'},'cutanee':{spilf:'Avis infectiologue',idsa:'Avis'},'intra-abdo':{spilf:'Céfidérocol + métronidazole',idsa:'Céfidérocol + métronidazole'},'materiel':{spilf:'AVIS + ablation',idsa:'Avis'}},
+  'ab-mdr':{'bacteriemie':{spilf:'Sulbactam HD (9g/j) + colistine ; ou céfidérocol. Avis infectiologue.',idsa:'Sulbactam-durlobactam ou amp-sulbactam HD'},'pulmonaire':{spilf:'Sulbactam HD + colistine inhalée + IV',idsa:'Sulbactam-durlobactam ; colistine inhalée'},'urinaire-haute':{spilf:'Sulbactam HD ou aminoside selon S',idsa:'Sulbactam HD ou aminoside'},'cutanee':{spilf:'Selon ATBgramme + avis',idsa:'Selon ATBgramme'},'intra-abdo':{spilf:'Sulbactam HD + métronidazole',idsa:'Idem'},'materiel':{spilf:'Avis infectiologue + ablation',idsa:'Avis'}},
+  'ab-xdr':{'bacteriemie':{spilf:'Céfidérocol ou sulbactam-durlobactam + autre actif. AVIS.',idsa:'Sulbactam-durlobactam + céfidérocol'},'pulmonaire':{spilf:'Céfidérocol IV ± colistine inhalée',idsa:'Sulbactam-durlobactam ou céfidérocol'},'urinaire-haute':{spilf:'Avis infectiologue',idsa:'Avis'},'cutanee':{spilf:'Avis',idsa:'Avis'},'intra-abdo':{spilf:'Céfidérocol + métronidazole',idsa:'Idem'},'materiel':{spilf:'Avis + ablation',idsa:'Avis'}},
+  'smaltophilia':{'bacteriemie':{spilf:'TMP-SMX 15 mg/kg/j IV (sur TMP), 14-21j',idsa:'TMP-SMX 1er choix ; lévofloxacine ou minocycline alternative'},'pulmonaire':{spilf:'TMP-SMX IV 15 mg/kg/j ; relais oral si OK',idsa:'TMP-SMX ± lévofloxacine si grave'},'urinaire-haute':{spilf:'TMP-SMX si S ; lévofloxacine alternative',idsa:'TMP-SMX'},'cutanee':{spilf:'TMP-SMX selon ATBgramme',idsa:'TMP-SMX'},'intra-abdo':{spilf:'TMP-SMX',idsa:'TMP-SMX'},'materiel':{spilf:'TMP-SMX + avis',idsa:'TMP-SMX + avis'}},
+  'bcepacia':{'bacteriemie':{spilf:'TMP-SMX + méropénème ; bithérapie',idsa:'TMP-SMX + méropénème'},'pulmonaire':{spilf:'TMP-SMX + méropénème',idsa:'TMP-SMX + méropénème'},'urinaire-haute':{spilf:'Selon ATBgramme + avis',idsa:'Selon ATBgramme'},'cutanee':{spilf:'TMP-SMX selon ATBgramme',idsa:'TMP-SMX'},'intra-abdo':{spilf:'TMP-SMX + méropénème',idsa:'TMP-SMX + méropénème'},'materiel':{spilf:'Avis + ablation',idsa:'Avis'}}
+};
+
+document.getElementById('nf-go').addEventListener('click', () => {
+  const espece = getV('nf-espece'), site = getV('nf-site');
+  const r = {}; nfAtbs.forEach(a => r[a.id] = getV('nf-' + a.id));
+  const t = {}; nfTests.forEach(x => t[x.id] = getV('nf-' + x.id));
+  const isR = v => v === 'R' || v === 'I';
+  let mec, label, args=[], pieges=[], extras=[];
+
+  if (espece === 'smaltophilia') {
+    mec = 'smaltophilia'; label = 'Stenotrophomonas maltophilia';
+    args.push('Résistances intrinsèques majeures');
+    extras.push('Carbapénème-R intrinsèque (MBL chromosomique L1)');
+    extras.push('C3G/C4G-R intrinsèque (céphalosporinase L2)');
+    pieges.push('S. maltophilia : ne JAMAIS prescrire de carbapénème (induit L1).');
+    pieges.push('TMP-SMX = 1er choix systématique si S.');
+    if (r.sxt === 'R' || r.sxt === 'I') pieges.push('TMP-SMX R/I : lévofloxacine + minocycline ou céfidérocol. Avis infectiologue.');
+  } else if (espece === 'bcepacia') {
+    mec = 'bcepacia'; label = 'Burkholderia cepacia complex';
+    args.push('Pivots : TMP-SMX, méropénème, doxycycline, minocycline');
+    extras.push('Résistance intrinsèque colistine, aminosides');
+    pieges.push('Identifier l\u2019espèce précise (B. cenocepacia : pronostic réservé).');
+  } else if (espece === 'abaumannii') {
+    const nbR = ['tzp','caz','fep','ipm','mem','cip','tob','ami','col','sul'].filter(a => isR(r[a])).length;
+    const carbaR = isR(r.ipm) || isR(r.mem);
+    if (nbR >= 8) { mec='ab-xdr'; label='A. baumannii XDR'; }
+    else if (nbR >= 4) { mec='ab-mdr'; label='A. baumannii MDR'; }
+    else { mec='ab-mdr'; label='A. baumannii (résistances limitées)'; }
+    args.push('Classes R : ' + nbR);
+    if (carbaR && t.typage === 'Non fait') pieges.push('Typage indispensable (OXA-23/24/40/58 vs NDM).');
+    if (carbaR && t.typage && t.typage.startsWith('OXA-')) extras.push('Carbapénémase ' + t.typage);
+    if (carbaR && t.typage === 'NDM') extras.push('Carbapénémase NDM (MBL) — CZA inactif, céfidérocol recommandé');
+    if (site === 'bacteriemie' && r.tig === 'S') pieges.push('Tigécycline : Cmax sérique faible, pas en monothérapie pour bactériémie.');
+    if (carbaR && r.sul === 'S') pieges.push('Sulbactam S : option majeure (HD 9g/j, fixation directe à PBP3).');
+  } else {
+    const cazR = isR(r.caz), fepR = isR(r.fep), tzpR = isR(r.tzp);
+    const ipmR = isR(r.ipm), memR = isR(r.mem); const carbaR = ipmR || memR;
+    const nbR = ['tzp','caz','fep','ipm','mem','cip','tob','ami','col'].filter(a => isR(r[a])).length;
+    if (nbR >= 7) { mec='pa-xdr'; label='P. aeruginosa XDR'; }
+    else if (nbR >= 4) { mec='pa-mdr'; label='P. aeruginosa MDR'; }
+    else if (nbR >= 1) { mec='pa-mdr'; label='P. aeruginosa avec résistances'; }
+    else { mec='pa-sauvage'; label='P. aeruginosa sauvage'; }
+    args.push('Classes R : ' + nbR);
+    if (ipmR && !memR && !cazR) extras.push('Imperméabilité OprD — méropénème utilisable');
+    if (cazR && r.fep === 'S' && t.synergie !== 'Positive') extras.push('AmpC hyperproduite');
+    if (cazR && fepR && t.synergie === 'Positive') extras.push('BLSE acquise (PER/VEB/GES) — CZA souvent active');
+    if (carbaR && (t.carbanp === 'Positif' || (t.typage && t.typage !== 'Non fait'))) {
+      extras.push('Carbapénémase (' + (t.typage !== 'Non fait' ? t.typage : 'à typer') + ')');
+    }
+    if (ipmR && !memR) pieges.push('IPM-R + MEM-S : OprD pure plutôt que carbapénémase.');
+    if (carbaR && t.carbanp === 'Non fait') pieges.push('Carba NP obligatoire avant de qualifier de carbapénémase.');
+    if (r.col === 'R') pieges.push('Colistine-R : confirmer en dilution en bouillon.');
+  }
+  render('nf-result', mec, label, args, pieges, nfTh[mec][site] || nfTh[mec]['bacteriemie'], extras);
+});
+
+// Service worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW failed:', err));
+  });
+}
+</script>
+</body>
+</html>
